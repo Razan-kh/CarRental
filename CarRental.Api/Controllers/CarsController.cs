@@ -4,16 +4,23 @@ using Microsoft.AspNetCore.Mvc;
 [Route("api/[controller]")]
 public class CarsController : ControllerBase
 {
-    private static readonly object[] SampleCars = new[] {
-        new { Id = 1, Make = "Toyota", Model = "Corolla", Year = 2021, PricePerDay = 30 },
-        new { Id = 2, Make = "Honda", Model = "Civic", Year = 2020, PricePerDay = 28 },
-        new { Id = 3, Make = "BMW", Model = "3 Series", Year = 2022, PricePerDay = 70 }
-    };
+    private readonly AppDbContext _db;
+    public CarsController(AppDbContext db) => _db = db;
 
     [HttpGet]
-    public IActionResult Get([FromQuery] string location, [FromQuery] string dateFrom, [FromQuery] string dateTo)
+    public async Task<IActionResult> GetCars([FromQuery] string location)
     {
-        // In a real app: filter by availability, location, date ranges
-        return Ok(SampleCars);
+        var cars = await _db.Cars
+            .Where(c => string.IsNullOrEmpty(location) || c.Location.Contains(location))
+            .ToListAsync();
+        return Ok(cars);
+    }
+
+    [HttpPost("book")]
+    public async Task<IActionResult> BookCar([FromBody] Booking booking)
+    {
+        _db.Bookings.Add(booking);
+        await _db.SaveChangesAsync();
+        return Ok(new { message = "Booking created" });
     }
 }
