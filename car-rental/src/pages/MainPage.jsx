@@ -14,14 +14,14 @@ export default function MainPage() {
 
   useEffect(() => {
     fetchCars();
-  }, [location]);
+  }, [location]); // re-fetch on location change
 
   const reserve = async (carId) => {
     const booking = {
       carId,
       userId: 1,
       fromDate: new Date(),
-      toDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
+      toDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000), // +2 days
     };
     const res = await bookCar(booking, token);
     alert(res.message);
@@ -30,17 +30,17 @@ export default function MainPage() {
   return (
     <div>
       <h1>Available Cars</h1>
+
       <input
         placeholder="Search location"
         value={location}
         onChange={(e) => setLocation(e.target.value)}
       />
+
       <div className="grid">
         {cars.map((c) => (
           <div key={c.id} className="card">
-            <h3>
-              {c.make} {c.model}
-            </h3>
+            <h3>{c.make} {c.model}</h3>
             <p>Year: {c.year}</p>
             <p>Price/day: ${c.pricePerDay}</p>
             <p>Location: {c.location}</p>
