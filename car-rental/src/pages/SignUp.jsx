@@ -5,7 +5,7 @@ import { register } from '../api/api';
 export default function SignUp() {
   const [form, setForm] = useState({
     firstName: '', lastName: '', email: '', password: '', confirmPassword: '',
-    phoneNumber: '', addressLine1: '', city: '', country: '', driversLicenseNumber: ''
+    phoneNumber: '', addressLine1: '', addressLine2: '', city: '', country: '', driversLicenseNumber: '', dateOfBirth: ''
   });
   const [error, setError] = useState(null);
   const navigate = useNavigate();
@@ -36,9 +36,11 @@ export default function SignUp() {
         <input name="confirmPassword" type="password" placeholder="Confirm Password" onChange={handleChange} required />
         <input name="phoneNumber" placeholder="Phone Number" onChange={handleChange} required />
         <input name="addressLine1" placeholder="Address Line 1" onChange={handleChange} required />
+        <input name="addressLine2" placeholder="Address Line 2" onChange={handleChange} required />
         <input name="city" placeholder="City" onChange={handleChange} required />
         <input name="country" placeholder="Country" onChange={handleChange} required />
         <input name="driversLicenseNumber" placeholder="Driver's License" onChange={handleChange} required />
+        <input name="dateOfBirth" type="date" onChange={e => setForm({ ...form, dateOfBirth: e.target.value })} required />
         <button type="submit">Register</button>
       </form>
     </div>

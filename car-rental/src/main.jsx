@@ -27,4 +27,4 @@ const App = () => (
   </AuthProvider>
 );
 
-ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+ReactDOM.createRoot(document.getElementById('app')).render(<App />);

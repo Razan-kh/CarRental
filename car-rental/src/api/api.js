@@ -1,4 +1,4 @@
-const API_URL = 'https://localhost:5001/api/auth'; // adjust your backend URL
+const API_URL = 'http://localhost:5107/api/auth'; // adjust your backend URL
 
 export async function register(data) {
   try {
@@ -9,6 +9,7 @@ export async function register(data) {
     });
     return await res.json();
   } catch (err) {
+    console.error(err);
     return { message: err.message };
   }
 }
