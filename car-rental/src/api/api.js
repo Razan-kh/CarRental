@@ -1,26 +1,27 @@
-const API_BASE = 'http://localhost:5000/api';
+const API_URL = 'https://localhost:5001/api/auth'; // adjust your backend URL
 
 export async function register(data) {
-  const res = await fetch(`${API_BASE}/auth/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-  });
-  return res.json();
+  try {
+    const res = await fetch(`${API_URL}/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    return await res.json();
+  } catch (err) {
+    return { message: err.message };
+  }
 }
 
 export async function login(data) {
-  const res = await fetch(`${API_BASE}/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-  });
-  return res.json();
-}
-
-export async function getCars(token) {
-  const res = await fetch(`${API_BASE}/cars`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-  return res.json();
+  try {
+    const res = await fetch(`${API_URL}/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    return await res.json();
+  } catch (err) {
+    return { message: err.message };
+  }
 }
