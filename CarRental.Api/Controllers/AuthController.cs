@@ -7,6 +7,10 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Security.Claims;
 using BCrypt.Net;
+using CarRental.Api.DTOs;
+using CarRental.Api.Services;
+
+namespace CarRental.Api.controllers;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -14,11 +18,14 @@ public class AuthController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly IConfiguration _config;
-
-    public AuthController(AppDbContext db, IConfiguration config)
+    private readonly AuthService _authService;
+    private readonly JwtService _jwtService;
+    public AuthController(AppDbContext db, IConfiguration config, AuthService authService, JwtService jwtService)
     {
         _db = db;
         _config = config;
+        _authService = authService;
+        _jwtService = jwtService;
     }
 
     [HttpPost("register")]
@@ -54,21 +61,11 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginDto dto)
     {
-        var user = await _db.Users.SingleOrDefaultAsync(u => u.Email == dto.Email);
-        if (user == null) return Unauthorized(new { message = "Invalid credentials" });
-        if (!BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash)) return Unauthorized(new { message = "Invalid credentials" });
+        var user = await _authService.ValidateUserAsync(dto.Email, dto.Password);
+        if (user == null)
+            return Unauthorized(new { message = "Invalid credentials" });
 
-        var tokenHandler = new JwtSecurityTokenHandler();
-        var key = Encoding.ASCII.GetBytes(_config["Jwt:Secret"] ?? "ReplaceThisWithARealSecretKey");
-        var tokenDescriptor = new SecurityTokenDescriptor
-        {
-            Subject = new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()), new Claim(ClaimTypes.Email, user.Email) }),
-            Expires = DateTime.UtcNow.AddDays(7),
-            SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
-        };
-        var token = tokenHandler.CreateToken(tokenDescriptor);
-        var jwt = tokenHandler.WriteToken(token);
-
+        var jwt = _jwtService.GenerateToken(user);
         return Ok(new { token = jwt });
     }
 }

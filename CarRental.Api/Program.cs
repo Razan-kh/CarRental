@@ -4,18 +4,19 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using CarRental.Api.Data;
 using CarRental.Api.Models;
+using CarRental.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(opt =>
-    opt.UseSqlite("Data Source=car_rental.db"));
+    opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // JWT secret (move to user-secrets or env in real apps)
-var jwtSecret = builder.Configuration["Jwt:Secret"] ?? "ReplaceThisWithARealSecretKey";
+var jwtSecret = builder.Configuration["Jwt:Key"];
 var key = Encoding.ASCII.GetBytes(jwtSecret);
 
 builder.Services.AddAuthentication(options =>
@@ -34,6 +35,9 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = false
     };
 });
+
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddSingleton<JwtService>();
 
 var app = builder.Build();
 
