@@ -1,6 +1,6 @@
 import { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../contexts/AuthContext';
-import { getCars, bookCar } from '../api/api';
+import { getCars, bookCar } from '../api/Cars';
 
 export default function MainPage() {
   const { token } = useContext(AuthContext);
