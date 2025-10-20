@@ -4,21 +4,23 @@ using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using CarRental.Api.Models;
 using CarRental.Api.Data;
+using Microsoft.Extensions.Options;
 
 namespace CarRental.Api.Services;
 
 public class JwtService
 {
-    private readonly IConfiguration _config;
+    private readonly JwtSettings _settings;
 
-    public JwtService(IConfiguration config)
+    public JwtService(IOptions<JwtSettings> options)
     {
-        _config = config;
+        _settings = options.Value;
     }
 
     public string GenerateToken(User user)
     {
-        var key = Encoding.ASCII.GetBytes(_config["Jwt:Key"]);
+        var key = Encoding.ASCII.GetBytes(_settings.Key);
+
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(new[]
@@ -26,7 +28,9 @@ public class JwtService
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim(ClaimTypes.Email, user.Email)
             }),
-            Expires = DateTime.UtcNow.AddDays(7),
+            Expires = DateTime.UtcNow.AddDays(_settings.ExpiryTime),
+            Issuer = _settings.Issuer,
+            Audience = _settings.Audience,
             SigningCredentials = new SigningCredentials(
                 new SymmetricSecurityKey(key),
                 SecurityAlgorithms.HmacSha256Signature)
