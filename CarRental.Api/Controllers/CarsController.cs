@@ -1,4 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
+using CarRental.Api.Models;
+using CarRental.Api.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace CarRental.Api.controllers;
 
 [ApiController]
 [Route("api/[controller]")]

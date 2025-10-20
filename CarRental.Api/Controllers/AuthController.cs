@@ -20,6 +20,7 @@ public class AuthController : ControllerBase
     private readonly IConfiguration _config;
     private readonly AuthService _authService;
     private readonly JwtService _jwtService;
+    
     public AuthController(AppDbContext db, IConfiguration config, AuthService authService, JwtService jwtService)
     {
         _db = db;
