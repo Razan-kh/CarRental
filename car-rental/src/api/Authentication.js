@@ -7,7 +7,9 @@ export async function register(data) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
-    return await res.json();
+    const result = await res.json();
+    
+    return { status: res.status, data: result }; 
   } catch (err) {
     console.error(err);
     return { message: err.message };

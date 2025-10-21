@@ -31,7 +31,8 @@ export default function SignUp() {
       return;
     }
     const res = await register(form);
-    if (res.message === "User registered") navigate("/signin");
+    console.log(res.status)
+    if (res.status === 201) navigate("/signin");
     else setError(res.message || "Registration failed");
   };
 

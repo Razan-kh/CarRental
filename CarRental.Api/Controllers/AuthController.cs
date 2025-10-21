@@ -16,47 +16,37 @@ namespace CarRental.Api.controllers;
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
-    private readonly AppDbContext _db;
-    private readonly IConfiguration _config;
     private readonly AuthService _authService;
     private readonly JwtService _jwtService;
+    private readonly UserService _userService;
     
-    public AuthController(AppDbContext db, IConfiguration config, AuthService authService, JwtService jwtService)
+    public AuthController(AuthService authService, JwtService jwtService, UserService userService)
     {
-        _db = db;
-        _config = config;
         _authService = authService;
         _jwtService = jwtService;
+        _userService = userService;
     }
 
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterDto dto)
     {
-        if (!ModelState.IsValid) return BadRequest(ModelState);
-        if (dto.Password != dto.ConfirmPassword) return BadRequest(new { message = "Passwords do not match" });
-
-        if (await _db.Users.AnyAsync(u => u.Email == dto.Email))
-            return Conflict(new { message = "Email already in use" });
-
-        var user = new User
+        try
         {
-            FirstName = dto.FirstName,
-            LastName = dto.LastName,
-            Email = dto.Email,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
-            PhoneNumber = dto.PhoneNumber,
-            DateOfBirth = dto.DateOfBirth,
-            AddressLine1 = dto.AddressLine1,
-            AddressLine2 = dto.AddressLine2,
-            City = dto.City,
-            Country = dto.Country,
-            DriversLicenseNumber = dto.DriversLicenseNumber
-        };
-
-        _db.Users.Add(user);
-        await _db.SaveChangesAsync();
-
-        return Ok(new { message = "User registered" });
+            var user = await _userService.RegisterAsync(dto);
+            return StatusCode(201, user); 
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { error = "An unexpected error occurred" });
+        }
     }
 
     [HttpPost("login")]

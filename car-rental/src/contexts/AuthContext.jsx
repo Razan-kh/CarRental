@@ -1,12 +1,11 @@
-import { createContext, useState, useEffect } from "react";
+import React, { createContext, useState, useEffect } from "react";
 
-// 1) Create context
-export const AuthContext = createContext(null);
+export const AuthContext = React.createContext(null);
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(null);
 
-  // Load token on app refresh (if user already logged in)
+  // Load token on app refresh 
   useEffect(() => {
     const savedToken = localStorage.getItem("token");
     if (savedToken) setToken(savedToken);
