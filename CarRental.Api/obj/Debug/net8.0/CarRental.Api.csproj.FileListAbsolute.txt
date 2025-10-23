@@ -1,0 +1,8 @@
+D:\Courses\Foothill\CarRental\CarRental.Api\obj\Debug\net8.0\CarRental.Api.csproj.AssemblyReference.cache
+D:\Courses\Foothill\CarRental\CarRental.Api\obj\Debug\net8.0\CarRental.Api.GeneratedMSBuildEditorConfig.editorconfig
+D:\Courses\Foothill\CarRental\CarRental.Api\obj\Debug\net8.0\CarRental.Api.AssemblyInfoInputs.cache
+D:\Courses\Foothill\CarRental\CarRental.Api\obj\Debug\net8.0\CarRental.Api.AssemblyInfo.cs
+D:\Courses\Foothill\CarRental\CarRental.Api\obj\Debug\net8.0\CarRental.Api.csproj.CoreCompileInputs.cache
+D:\Courses\Foothill\CarRental\CarRental.Api\obj\Debug\net8.0\CarRental.Api.MvcApplicationPartsAssemblyInfo.cs
+D:\Courses\Foothill\CarRental\CarRental.Api\obj\Debug\net8.0\CarRental.Api.MvcApplicationPartsAssemblyInfo.cache
+D:\Courses\Foothill\CarRental\CarRental.Api\obj\Debug\net8.0\CarRental.Api.sourcelink.json
