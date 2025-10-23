@@ -38,9 +38,12 @@ public class CarsController : ControllerBase
         if (userIdClaim == null) return Unauthorized();
 
         var userId = int.Parse(userIdClaim.Value);
-        var (success, message) = await _carsService.BookCar(booking, userId);
+        var createdBooking = await _carsService.BookCarAsync(booking, userId);
 
-        if (!success) return BadRequest(message);
-        return Ok(new { message });
+            if (createdBooking == null)
+            return BadRequest("Booking failed."); 
+
+        return StatusCode(201, createdBooking);
+
     }
 }

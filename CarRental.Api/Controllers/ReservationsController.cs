@@ -4,6 +4,7 @@ using CarRental.Api.Data;
 using Microsoft.EntityFrameworkCore;
 using CarRental.Api.DTOs;
 using System.Security.Claims;
+using CarRental.Api.Services;
 
 namespace CarRental.Api.controllers;
 
@@ -11,8 +12,8 @@ namespace CarRental.Api.controllers;
 [Route("api/[controller]")]
 public class ReservationsController : ControllerBase
 {
-    private readonly AppDbContext _db;
-    public ReservationsController(AppDbContext db) => _db = db;
+    private readonly ReservationsService _service;
+    public ReservationsController(ReservationsService service) => _service = service;
 
     [HttpGet("my-reservations")]
     public async Task<IActionResult> GetUserReservations()
@@ -23,21 +24,16 @@ public class ReservationsController : ControllerBase
 
         int userId = int.Parse(userIdClaim.Value);
 
-        var bookings = await _db.Bookings
-            .Include(b => b.Car)
-            .Where(b => b.UserId == userId)
-            .ToListAsync();
-
+        var bookings = await _service.GetUserReservationsAsync(userId);
         return Ok(bookings);
     }
 
     [HttpDelete("cancel/{id}")]
     public async Task<IActionResult> CancelBooking(int id)
     {
-        var booking = await _db.Bookings.FindAsync(id);
-        if (booking == null) return NotFound();
-        _db.Bookings.Remove(booking);
-        await _db.SaveChangesAsync();
-        return Ok(new { message = "Booking cancelled" });
+        var success = await _service.CancelBookingAsync(id);
+        if (!success) return NotFound();
+
+        return NoContent(); 
     }
 }

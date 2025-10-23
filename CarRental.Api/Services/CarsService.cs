@@ -46,12 +46,12 @@ public class CarsService
         return await query.ToListAsync();
     }
 
-    public async Task<(bool Success, string Message)> BookCar(Booking booking, int userId)
+    public async Task<Booking?> BookCar(Booking booking, int userId)
     {
         booking.UserId = userId;
 
         var carExists = await _db.Cars.AnyAsync(c => c.Id == booking.CarId);
-        if (!carExists) return (false, "Car not found");
+        if (!carExists) return false
 
         var overlapping = await _db.Bookings.AnyAsync(b =>
             b.CarId == booking.CarId &&
@@ -59,11 +59,11 @@ public class CarsService
             b.ToDate > booking.FromDate
         );
 
-        if (overlapping) return (false, "Car is already booked for the selected dates");
+        if (overlapping) return null;
 
         _db.Bookings.Add(booking);
         await _db.SaveChangesAsync();
 
-        return (true, "Booking created successfully");
+        return booking;
     }
 }

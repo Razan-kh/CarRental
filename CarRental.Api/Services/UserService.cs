@@ -69,10 +69,10 @@ public class UserService
         };
     }
 
-    public async Task<(bool Success, string Message)> UpdateUserProfileAsync(int userId, ProfileDto updatedUser)
+    public async Task<bool> UpdateUserProfileAsync(int userId, ProfileDto updatedUser)
     {
         var user = await _db.Users.FindAsync(userId);
-        if (user == null) return (false, "User not found");
+        if (user == null) return false;
 
         user.FirstName = updatedUser.FirstName;
         user.LastName = updatedUser.LastName;
@@ -84,6 +84,6 @@ public class UserService
         user.Country = updatedUser.Country;
 
         await _db.SaveChangesAsync();
-        return (true, "Profile updated successfully");
+        return true;
     }
 }

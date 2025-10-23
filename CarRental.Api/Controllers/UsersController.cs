@@ -40,9 +40,10 @@ public class UsersController : ControllerBase
         if (userIdClaim == null) return Unauthorized();
 
         var userId = int.Parse(userIdClaim.Value);
-        var (success, message) = await _userService.UpdateUserProfileAsync(userId, updatedUser);
+        var success = await _userService.UpdateUserProfileAsync(userId, updatedUser);
 
-        if (!success) return NotFound(message);
-        return Ok(new { message });
+        if (!success) return NotFound();
+
+        return NoContent(); 
     }
 }
